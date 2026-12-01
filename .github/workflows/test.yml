@@ -197,3 +197,48 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           OCLIF_DEB_KEY: ${{ secrets.OCLIF_DEB_KEY }}
           PRESERVE_ARTIFACTS: ${{ vars.PRESERVE_ARTIFACTS }}
+
+  # Experiment: isolate whether libgcrypt 1.12 or GnuPG 2.4.8 rejects the deb key on ubuntu-26.04.
+  gcrypt-isolation:
+    runs-on: ubuntu-26.04
+    env:
+      OCLIF_DEB_PRIVATE_KEY: ${{ secrets.OCLIF_DEB_PRIVATE_KEY }}
+      # Verified against libgcrypt-1.10.3.tar.bz2.sig (signed by 6DAA6E64A76D2840571B4902528897B826403ADA and AC8E115BF73E2D8D47FA9908E98E9B2D19C6C8BD).
+      GCRYPT_SHA256: 8b0870897ac5ac67ded568dcfadf45969cfa8a6beb0fd60af2a9eadc2a3272aa
+    steps:
+      - name: Build libgcrypt 1.10.3
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q build-essential libgpg-error-dev
+          cd "$RUNNER_TEMP"
+          curl -sSfLO https://gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-1.10.3.tar.bz2
+          echo "$GCRYPT_SHA256  libgcrypt-1.10.3.tar.bz2" | sha256sum -c -
+          tar xjf libgcrypt-1.10.3.tar.bz2
+          cd libgcrypt-1.10.3
+          ./configure --prefix="$RUNNER_TEMP/gcrypt-old" --disable-doc --quiet
+          make -j"$(nproc)" -s
+          make install -s
+          ls -l "$RUNNER_TEMP"/gcrypt-old/lib/libgcrypt.so*
+
+      - name: Control import (system libgcrypt)
+        run: |
+          export GNUPGHOME="$(mktemp -d)"
+          gpg --version | head -2
+          set +e
+          echo -n "$OCLIF_DEB_PRIVATE_KEY" | gpg --batch --import
+          echo "CONTROL_EXIT=$?"
+          echo "agent libgcrypt: $(grep -o '/[^ ]*libgcrypt[^ ]*' /proc/$(pgrep -u "$USER" -n gpg-agent)/maps | sort -u)"
+          gpgconf --kill all
+          rm -rf "$GNUPGHOME"
+
+      - name: Test import (libgcrypt 1.10.3)
+        run: |
+          export GNUPGHOME="$(mktemp -d)"
+          export LD_LIBRARY_PATH="$RUNNER_TEMP/gcrypt-old/lib"
+          gpg --version | head -2
+          set +e
+          echo -n "$OCLIF_DEB_PRIVATE_KEY" | gpg --batch --import
+          echo "TEST_EXIT=$?"
+          echo "agent libgcrypt: $(grep -o '/[^ ]*libgcrypt[^ ]*' /proc/$(pgrep -u "$USER" -n gpg-agent)/maps | sort -u)"
+          gpgconf --kill all
+          rm -rf "$GNUPGHOME"

@@ -1,3 +1,10 @@
+## [6.0.16](https://github.com/oclif/oclif/compare/6.0.15...6.0.16) (2026-12-01)
+
+### Bug Fixes
+
+- disabled latest in CI tests (W-25088980) ([6c43c11](https://github.com/oclif/oclif/commit/6c43c112f81b2ae3fee92895d1eb93b85d20ec8c))
+- pinning deb-build to ubuntu-24.04 (W-25088980) ([2bac512](https://github.com/oclif/oclif/commit/2bac512ac5dcd990aaa833a1e936b34157d9818f))
+
 ## [6.0.15](https://github.com/oclif/oclif/compare/6.0.14...6.0.15) (2026-10-26)
 
 ### Bug Fixes

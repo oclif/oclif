@@ -175,7 +175,8 @@ jobs:
       matrix:
         node_version: [lts/*]
       fail-fast: false
-    runs-on: ubuntu-latest
+    # Temporarily pinning to 24.04 to resolve a failure. We will unpin this in the fullness of time.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

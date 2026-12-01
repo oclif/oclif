@@ -189,6 +189,11 @@ jobs:
           gpg --version
           echo -n "$OCLIF_DEB_PRIVATE_KEY" | gpg --list-packets | grep -E '^(#|:)|algo|protect|s2k|version' || true
       - run: echo -n "$OCLIF_DEB_PRIVATE_KEY" | gpg --batch --import
+      - name: apt-ftparchive diagnostics
+        run: |
+          command -v apt-ftparchive || echo "apt-ftparchive: MISSING"
+          dpkg -s apt-utils 2>&1 | head -2 || true
+          apt-ftparchive --version 2>&1 | head -1 || true
 
       - run: yarn test:integration:deb
         env:

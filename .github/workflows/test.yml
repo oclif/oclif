@@ -184,6 +184,10 @@ jobs:
           cache: yarn
       - uses: salesforcecli/github-workflows/.github/actions/yarnInstallWithRetries@main
       - run: yarn build
+      - name: GPG diagnostics
+        run: |
+          gpg --version
+          echo -n "$OCLIF_DEB_PRIVATE_KEY" | gpg --list-packets | grep -E '^(#|:)|algo|protect|s2k|version' || true
       - run: echo -n "$OCLIF_DEB_PRIVATE_KEY" | gpg --import
 
       - run: yarn test:integration:deb

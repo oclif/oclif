@@ -175,8 +175,7 @@ jobs:
       matrix:
         node_version: [lts/*]
       fail-fast: false
-    # Pinned: GnuPG 2.4.8 / libgcrypt 1.12.0 on ubuntu-26.04 rejects the deb signing subkey on import ("Bad secret key").
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -189,7 +188,7 @@ jobs:
         run: |
           gpg --version
           echo -n "$OCLIF_DEB_PRIVATE_KEY" | gpg --list-packets | grep -E '^(#|:)|algo|protect|s2k|version' || true
-      - run: echo -n "$OCLIF_DEB_PRIVATE_KEY" | gpg --import
+      - run: echo -n "$OCLIF_DEB_PRIVATE_KEY" | gpg --batch --import
 
       - run: yarn test:integration:deb
         env:

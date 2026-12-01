@@ -1,3 +1,11 @@
+## [6.0.17](https://github.com/oclif/oclif/compare/6.0.16...6.0.17) (2026-12-01)
+
+### Bug Fixes
+
+- derive macOS data path from config ([5d97d67](https://github.com/oclif/oclif/commit/5d97d6730a203858bd0d999ac37b62cc9728f3dd))
+- resolve macos uninstall user directories at runtime ([5c3f9b2](https://github.com/oclif/oclif/commit/5c3f9b2ed3c5de856950ad22b2c9e3a44f89e6b5))
+- restore dirname for macOS data cleanup ([12991d6](https://github.com/oclif/oclif/commit/12991d6e51d937c6eb994aa5cb3d859a0b1b399b))
+
 ## [6.0.16](https://github.com/oclif/oclif/compare/6.0.15...6.0.16) (2026-12-01)
 
 ### Bug Fixes

@@ -14,7 +14,7 @@ const exec = promisify(execSync)
 const scripts = {
   /* eslint-disable no-useless-escape */
 
-  cmd: (config: Interfaces.Config, additionalCLI?: string, nodeOptions?: string[]) => `@echo off
+  cmd: (config: Interfaces.Config, additionalCLI?: string, nodeOptions: string[] = []) => `@echo off
 setlocal enableextensions
 
 set ${additionalCLI ? `${additionalCLI.toUpperCase()}_BINPATH` : config.scopedEnvVarKey('BINPATH')}=%~dp0\\${
@@ -23,7 +23,7 @@ set ${additionalCLI ? `${additionalCLI.toUpperCase()}_BINPATH` : config.scopedEn
 if exist "%LOCALAPPDATA%\\${config.dirname}\\client\\bin\\${additionalCLI ?? config.bin}.cmd" (
   "%LOCALAPPDATA%\\${config.dirname}\\client\\bin\\${additionalCLI ?? config.bin}.cmd" %*
 ) else (
-  "%~dp0\\..\\client\\bin\\node.exe" ${nodeOptions?.join(' ')} "%~dp0\\..\\client\\${
+  "%~dp0\\..\\client\\bin\\node.exe" ${nodeOptions.join(' ')} "%~dp0\\..\\client\\${
     additionalCLI ? String.raw`${additionalCLI}\bin\run` : String.raw`bin\run`
   }" %*
 )
@@ -297,11 +297,9 @@ the CLI should already exist in a directory named after the CLI that is the root
         const installerBase = path.join(buildConfig.tmp, `windows-${arch}-installer`)
         await rm(installerBase, {force: true, recursive: true})
         await mkdir(path.join(installerBase, 'bin'), {recursive: true})
+        const cmd = scripts.cmd(config, undefined, buildConfig.nodeOptions)
         await Promise.all([
-          writeFile(
-            path.join(installerBase, 'bin', `${config.bin}.cmd`),
-            scripts.cmd(config, undefined, buildConfig.nodeOptions),
-          ),
+          writeFile(path.join(installerBase, 'bin', `${config.bin}.cmd`), cmd),
           writeFile(path.join(installerBase, 'bin', config.bin), scripts.sh(config)),
           writeFile(
             path.join(installerBase, `${config.bin}.nsi`),
@@ -319,7 +317,7 @@ the CLI should already exist in a directory named after the CLI that is the root
                 // write duplicate files for windows aliases
                 // this avoids mklink which can require admin privileges which not everyone has
                 [
-                  writeFile(path.join(installerBase, 'bin', `${alias}.cmd`), scripts.cmd(config)),
+                  writeFile(path.join(installerBase, 'bin', `${alias}.cmd`), cmd),
                   writeFile(path.join(installerBase, 'bin', alias), scripts.sh(config)),
                 ],
               )

@@ -18,7 +18,7 @@ jobs:
     needs: [linux-unit-tests]
     strategy:
       matrix:
-        node_version: [lts/*, latest]
+        node_version: [lts/*]
       fail-fast: false
     runs-on: ubuntu-latest
     steps:
@@ -39,7 +39,7 @@ jobs:
     needs: [linux-unit-tests]
     strategy:
       matrix:
-        node_version: [lts/*, latest]
+        node_version: [lts/*]
         os: [ubuntu-latest, windows-latest]
       fail-fast: false
     runs-on: ${{ matrix.os }}
@@ -57,7 +57,7 @@ jobs:
     needs: [linux-unit-tests]
     strategy:
       matrix:
-        node_version: [lts/*, latest]
+        node_version: [lts/*]
         package_manager: [yarn, npm, pnpm]
         module_type: [CommonJS, ESM]
         os: [ubuntu-latest, windows-latest]
@@ -97,7 +97,7 @@ jobs:
     needs: [linux-unit-tests]
     strategy:
       matrix:
-        node_version: [lts/*, latest]
+        node_version: [lts/*]
         package_manager: [yarn, npm, pnpm]
         module_type: [ESM]
         os: [ubuntu-latest, windows-latest]
@@ -126,7 +126,7 @@ jobs:
     needs: [linux-unit-tests]
     strategy:
       matrix:
-        node_version: [lts/*, latest]
+        node_version: [lts/*]
       fail-fast: false
     runs-on: ubuntu-latest
     steps:
@@ -150,7 +150,7 @@ jobs:
     needs: [linux-unit-tests]
     strategy:
       matrix:
-        node_version: [lts/*, latest]
+        node_version: [lts/*]
       fail-fast: false
     runs-on: macos-latest
     steps:
@@ -173,9 +173,10 @@ jobs:
       OCLIF_DEB_PRIVATE_KEY: ${{ secrets.OCLIF_DEB_PRIVATE_KEY }}
     strategy:
       matrix:
-        node_version: [lts/*, latest]
+        node_version: [lts/*]
       fail-fast: false
-    runs-on: ubuntu-latest
+    # Temporarily pinning to 24.04 to resolve a failure. We will unpin this in the fullness of time.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

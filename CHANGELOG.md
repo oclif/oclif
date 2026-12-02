@@ -1,3 +1,9 @@
+## [6.0.18](https://github.com/oclif/oclif/compare/6.0.17...6.0.18) (2026-12-02)
+
+### Bug Fixes
+
+- **deps:** bump @oclif/plugin-not-found from 4.0.5 to 4.0.7 ([055b0ad](https://github.com/oclif/oclif/commit/055b0adb7242df2312c70f1e70f3e0b89e64480a))
+
 ## [6.0.17](https://github.com/oclif/oclif/compare/6.0.16...6.0.17) (2026-12-01)
 
 ### Bug Fixes

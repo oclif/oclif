@@ -1,3 +1,9 @@
+## [6.0.19](https://github.com/oclif/oclif/compare/6.0.18...6.0.19) (2026-12-02)
+
+### Bug Fixes
+
+- **deps:** bump brace-expansion from 1.1.11 to 1.1.22 ([25d9a32](https://github.com/oclif/oclif/commit/25d9a32ee245161648399e6625b53822ac83686b))
+
 ## [6.0.18](https://github.com/oclif/oclif/compare/6.0.17...6.0.18) (2026-12-02)
 
 ### Bug Fixes

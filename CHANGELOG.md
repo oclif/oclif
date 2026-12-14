@@ -1,3 +1,9 @@
+## [6.0.20](https://github.com/oclif/oclif/compare/6.0.19...6.0.20) (2026-12-14)
+
+### Bug Fixes
+
+- generate valid Windows launchers for CLI aliases ([ad014a5](https://github.com/oclif/oclif/commit/ad014a52fa3119cb1b4ca7d306d100622e2fa388))
+
 ## [6.0.19](https://github.com/oclif/oclif/compare/6.0.18...6.0.19) (2026-12-02)
 
 ### Bug Fixes

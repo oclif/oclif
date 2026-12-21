@@ -82,8 +82,8 @@ const FLAGGABLE_PROMPTS = {
   },
   'package-manager': {
     message: 'Select a package manager',
-    options: ['npm', 'yarn', 'pnpm'],
-    validate: (d) => ['npm', 'pnpm', 'yarn'].includes(d) || 'Invalid package manager',
+    options: ['npm', 'yarn', 'pnpm', 'bun'],
+    validate: (d) => ['bun', 'npm', 'pnpm', 'yarn'].includes(d) || 'Invalid package manager',
   },
   repository: {
     message: 'What is the GitHub name of repository (https://github.com/owner/REPO)',
@@ -211,7 +211,12 @@ Head to oclif.io/docs/introduction to learn more about building CLIs with oclif.
           case 'onRelease.yml.ejs':
           case 'test.yml.ejs': {
             await this.template(file.src, file.destination, {
-              exec: packageManager === 'yarn' ? packageManager : `${packageManager} exec`,
+              exec:
+                packageManager === 'yarn'
+                  ? packageManager
+                  : packageManager === 'bun'
+                    ? 'bunx'
+                    : `${packageManager} exec`,
               install: packageManager === 'yarn' ? packageManager : `${packageManager} install`,
               packageManager,
               run: packageManager === 'yarn' ? packageManager : `${packageManager} run`,
@@ -244,7 +249,7 @@ Head to oclif.io/docs/introduction to learn more about building CLIs with oclif.
           }
 
           default: {
-            await this.template(file.src, file.destination)
+            await this.template(file.src, file.destination, {packageManager})
           }
         }
       }),

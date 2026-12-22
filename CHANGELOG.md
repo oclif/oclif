@@ -1,3 +1,9 @@
+## [6.0.22](https://github.com/oclif/oclif/compare/6.0.21...6.0.22) (2026-12-22)
+
+### Bug Fixes
+
+- **deps:** bump semver from 7.8.5 to 7.8.6 ([3227b6e](https://github.com/oclif/oclif/commit/3227b6ed8dce7c55e01e7c8315f2848054fcbdb3))
+
 ## [6.0.21](https://github.com/oclif/oclif/compare/6.0.20...6.0.21) (2026-12-22)
 
 ### Bug Fixes

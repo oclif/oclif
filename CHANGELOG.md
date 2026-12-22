@@ -1,3 +1,9 @@
+## [6.0.21](https://github.com/oclif/oclif/compare/6.0.20...6.0.21) (2026-12-22)
+
+### Bug Fixes
+
+- **deps:** bump http-cache-semantics from 4.1.1 to 4.3.0 ([7b68bd1](https://github.com/oclif/oclif/commit/7b68bd1476a193aa155434a430999bec1d296b6f))
+
 ## [6.0.20](https://github.com/oclif/oclif/compare/6.0.19...6.0.20) (2026-12-14)
 
 ### Bug Fixes

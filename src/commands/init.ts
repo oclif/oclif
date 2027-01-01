@@ -9,7 +9,7 @@ import {validateBin} from '../util'
 const VALID_MODULE_TYPES = ['ESM', 'CommonJS'] as const
 type ModuleType = (typeof VALID_MODULE_TYPES)[number]
 
-const VALID_PACKAGE_MANAGERS = ['npm', 'yarn', 'pnpm'] as const
+const VALID_PACKAGE_MANAGERS = ['npm', 'yarn', 'pnpm', 'bun'] as const
 type PackageManager = (typeof VALID_PACKAGE_MANAGERS)[number]
 
 function isPackageManager(d: string): d is PackageManager {
@@ -125,6 +125,10 @@ export default class Generate extends GeneratorCommand<typeof Generate> {
         if (rootFiles.includes('pnpm-lock.yaml')) {
           return 'pnpm'
         }
+
+        if (rootFiles.includes('bun.lockb') || rootFiles.includes('bun.lock')) {
+          return 'bun'
+        }
       },
       name: 'package-manager',
       type: 'select',
@@ -135,10 +139,10 @@ export default class Generate extends GeneratorCommand<typeof Generate> {
 
     const projectBinPath = join(location, 'bin')
     const templateBinPath = join(this.templatesDir, 'cli', moduleType.toLowerCase(), 'bin')
-    await this.template(join(templateBinPath, 'dev.cmd.ejs'), join(projectBinPath, 'dev.cmd'))
-    await this.template(join(templateBinPath, 'dev.js.ejs'), join(projectBinPath, 'dev.js'))
-    await this.template(join(templateBinPath, 'run.cmd.ejs'), join(projectBinPath, 'run.cmd'))
-    await this.template(join(templateBinPath, 'run.js.ejs'), join(projectBinPath, 'run.js'))
+    await this.template(join(templateBinPath, 'dev.cmd.ejs'), join(projectBinPath, 'dev.cmd'), {packageManager})
+    await this.template(join(templateBinPath, 'dev.js.ejs'), join(projectBinPath, 'dev.js'), {packageManager})
+    await this.template(join(templateBinPath, 'run.cmd.ejs'), join(projectBinPath, 'run.cmd'), {packageManager})
+    await this.template(join(templateBinPath, 'run.js.ejs'), join(projectBinPath, 'run.js'), {packageManager})
 
     if (process.platform !== 'win32') {
       await exec(`chmod +x "${join(projectBinPath, 'run.js')}"`)
@@ -162,10 +166,11 @@ export default class Generate extends GeneratorCommand<typeof Generate> {
 
     await writeFile(join(location, 'package.json'), JSON.stringify(updatedPackageJSON, null, 2))
 
+    const isAddCommand = packageManager === 'yarn' || packageManager === 'bun'
     const installedDeps = Object.keys(packageJSON.dependencies ?? {})
     if (!installedDeps.includes('@oclif/core')) {
       this.log('Installing @oclif/core')
-      await exec(`${packageManager} ${packageManager === 'yarn' ? 'add' : 'install'} @oclif/core`, {
+      await exec(`${packageManager} ${isAddCommand ? 'add' : 'install'} @oclif/core`, {
         cwd: location,
         silent: false,
       })
@@ -174,7 +179,7 @@ export default class Generate extends GeneratorCommand<typeof Generate> {
     const allInstalledDeps = new Set([...installedDeps, ...Object.keys(packageJSON.devDependencies ?? {})])
     if (!allInstalledDeps.has('ts-node')) {
       this.log('Installing ts-node')
-      await exec(`${packageManager} ${packageManager === 'yarn' ? 'add --dev' : 'install --save-dev'} ts-node`, {
+      await exec(`${packageManager} ${isAddCommand ? 'add --dev' : 'install --save-dev'} ts-node`, {
         cwd: location,
         silent: false,
       })
@@ -182,13 +187,10 @@ export default class Generate extends GeneratorCommand<typeof Generate> {
 
     if (!allInstalledDeps.has('@types/node')) {
       this.log('@types/node')
-      await exec(
-        `${packageManager} ${packageManager === 'yarn' ? 'add --dev' : 'install --save-dev'} @types/node@^18`,
-        {
-          cwd: location,
-          silent: false,
-        },
-      )
+      await exec(`${packageManager} ${isAddCommand ? 'add --dev' : 'install --save-dev'} @types/node@^18`, {
+        cwd: location,
+        silent: false,
+      })
     }
 
     this.log(`\nCreated CLI ${green(bin)}`)

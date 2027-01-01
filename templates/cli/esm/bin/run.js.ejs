@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env <%= packageManager === 'bun' ? 'bun' : 'node' %>
 
 import {execute} from '@oclif/core'
 

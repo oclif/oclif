@@ -1,4 +1,4 @@
-#!/usr/bin/env -S node --loader ts-node/esm --disable-warning=ExperimentalWarning
+<% if (packageManager === 'bun') { %>#!/usr/bin/env bun<% } else { %>#!/usr/bin/env -S node --loader ts-node/esm --disable-warning=ExperimentalWarning<% } %>
 
 import {execute} from '@oclif/core'
 

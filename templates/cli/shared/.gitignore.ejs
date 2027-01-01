@@ -21,7 +21,7 @@ pnpm-lock.yaml
 yarn.lock
 package-lock.json
 <% } %>
-<% if (packageManager === 'npm') { %>
+<% if (packageManager === 'npm' || packageManager === 'bun') { %>
 yarn.lock
 pnpm-lock.yaml
 <% } %>

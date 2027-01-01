@@ -16,8 +16,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node_version }}
-          cache: <%- packageManager %>
-      - run: <%- install %>
+          node-version: ${{ matrix.node_version }}<% if (packageManager !== 'bun') { %>
+          cache: <%- packageManager %><% } %>
+<% if (packageManager === 'bun') { %>      - uses: oven-sh/setup-bun@v2
+<% } %>      - run: <%- install %>
       - run: <%- run %> build
       - run: <%- run %> test

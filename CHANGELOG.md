@@ -1,3 +1,9 @@
+## [6.0.23](https://github.com/oclif/oclif/compare/6.0.22...6.0.23) (2027-01-01)
+
+### Bug Fixes
+
+- **deps:** bump @isaacs/nonrecursive-glob-match from 1.1.0 to 1.1.14 ([9a215e1](https://github.com/oclif/oclif/commit/9a215e1281a90b60a140e3cccaa808dd8d1a9c72))
+
 ## [6.0.22](https://github.com/oclif/oclif/compare/6.0.21...6.0.22) (2026-12-22)
 
 ### Bug Fixes

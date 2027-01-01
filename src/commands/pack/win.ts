@@ -1,6 +1,7 @@
 import {Command, Flags, type Interfaces} from '@oclif/core'
 import {move} from 'fs-extra'
-import {exec as execSync} from 'node:child_process'
+import {exec as execSync, spawn} from 'node:child_process'
+import {once} from 'node:events'
 import {readFileSync} from 'node:fs'
 import {mkdir, rm, writeFile} from 'node:fs/promises'
 import path from 'node:path'
@@ -231,7 +232,7 @@ exit $ret
 }
 
 export default class PackWin extends Command {
-  static description = `You need to have 7zip, nsis (makensis), and grep installed on your machine in order to run this command.
+  static description = `You need to have 7zip and nsis (makensis) installed on your machine in order to run this command.
 
 This command will produce unsigned installers unless you supply WINDOWS_SIGNING_PASS (prefixed with the name of your executable, e.g. OCLIF_WINDOWS_SIGNING_PASS) in the environment and have set the windows.name and windows.keypath properties in your package.json's oclif property.
 
@@ -337,9 +338,16 @@ the CLI should already exist in a directory named after the CLI that is the root
         ])
 
         await move(buildConfig.workspace({arch, platform: 'win32'}), path.join(installerBase, 'client'))
-        await exec(
-          String.raw`makensis "${installerBase}/${config.bin}.nsi" | grep -v "\[compress\]" | grep -v "^File: Descending to"`,
-        )
+        const verbosity = process.platform === 'win32' ? '/V1' : '-V1'
+        const compiler = spawn('makensis', [verbosity, path.join(installerBase, `${config.bin}.nsi`)], {
+          stdio: 'inherit',
+        })
+        await once(compiler, 'close')
+        const {exitCode, signalCode} = compiler
+        if (exitCode !== 0) {
+          this.error(`makensis failed with ${signalCode ?? `exit code ${exitCode}`}`, {exit: exitCode ?? 1})
+        }
+
         const templateKey = templateShortKey('win32', {
           arch,
           bin: config.bin,

@@ -2,6 +2,7 @@ import {Config} from '@oclif/core'
 import {expect} from 'chai'
 import fs from 'fs-extra'
 import {rejects} from 'node:assert/strict'
+import childProcess from 'node:child_process'
 import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import path from 'node:path'
@@ -20,6 +21,28 @@ describe('pack win', () => {
   afterEach(async () => {
     restore()
     await rm(root, {force: true, recursive: true})
+  })
+
+  it('reports the compiler failure before moving the installer', async () => {
+    await writeFile(path.join(root, 'package.json'), JSON.stringify({name: 'example', version: '1.0.0'}))
+    const command = new PackWin(
+      ['--root', root, '--targets', 'win32-x64', '--sha', '1234567'],
+      await Config.load(__dirname),
+    )
+    stub(command as unknown as {checkForNSIS(): Promise<void>}, 'checkForNSIS').resolves()
+    stub(tarballs, 'build').resolves()
+    const move = stub(fs, 'move').resolves()
+    const compiler = new childProcess.ChildProcess()
+    stub(compiler, 'exitCode').value(7)
+    stub(childProcess, 'spawn').callsFake(() => {
+      setImmediate(() => {
+        compiler.emit('close', 7, null)
+      })
+      return compiler
+    })
+
+    await rejects(command.run(), {message: 'makensis failed with exit code 7', oclif: {exit: 7}})
+    expect(move.callCount).to.equal(1)
   })
 
   it('writes working Node command lines for aliases and additional CLIs', async () => {
